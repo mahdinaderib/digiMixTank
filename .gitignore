@@ -1,0 +1,21 @@
+# Outputs
+wandb/
+/models/
+/jobs/
+/dataset/
+/build/
+*.egg-info/
+*.pt
+*.pth
+
+# Code that is not part of the public release
+src/digiMixTank/data_prep/
+src/digiMixTank/foam/
+src/digiMixTank/evaluate/
+src/digiMixTank/visualize/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/

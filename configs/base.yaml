@@ -1,0 +1,79 @@
+
+project_name: 'digiMixTank'
+job_name: ''
+wandb_mode: 'disable' # 'disable' 'online'
+
+model:
+  seed: 0  
+  type: Transolver  # FNO, UNet
+
+  base_channels: 16
+  loss_weights: {
+                "p":1.,
+                "u":1.,
+                "v":1.,
+                "w":1.,
+                "div":0.,
+                "grad":0.,
+                "nut":0.,
+                "k":0.,
+                "epsilon":0.,                
+            }
+
+  save_dir: "./models"
+  
+train:
+  epochs: 501
+  
+
+  batch_size : 4
+  lr : 5e-4
+  save : True
+  save_per : 100 #iterations
+
+data:
+  seed: 0
+  train_dir: ../digiMixTank-Data/train
+  eval_dir: ../digiMixTank-Data/eval
+  val_size: 0     # N > 0: hold out N files of train_dir for validation and do not load eval_dir
+  split_seed: 0   # selects the held-out files; keep it fixed across all runs being compared
+  train_subset_size: 1
+  x_mean: null
+  x_std: null
+  y_mean: null
+  y_std: null
+  voxel_res_per_T: 28
+  expand_to_max_H: True
+  max_H: 6.
+  nondimensionalaize_outputs: True
+
+models:
+  FNO:
+      trainer : train_function
+      loss: VoxelsLoss
+      dataset: VoxelDataset
+      input_channels:  ["x", "y", "z", 'sdf_impeller', 
+                  'sdf_fixed_walls', 'sdf_all_walls', "fluid_mask"]
+      opc_features:    ['stirring_rate', 'kinematic_viscosity'] 
+      opc_features_handling: "modulate"
+      target_channels: ["p", "u", "v", "w"]
+
+  UNet:
+      trainer : train_function
+      loss: VoxelsLoss
+      dataset: VoxelDataset
+      input_channels:  ["x", "y", "z", 'sdf_impeller', 
+                  'sdf_fixed_walls', 'sdf_all_walls', "fluid_mask"]
+      opc_features:    ['stirring_rate', 'kinematic_viscosity'] 
+      opc_features_handling: "modulate"
+      target_channels: ["p", "u", "v", "w"]
+
+  Transolver:
+      trainer : train_function
+      loss: PointsLoss
+      dataset: PointsDataset
+      input_channels:  ["x", "y", "z", 'sdf_impeller', 'sdf_fixed_walls',
+       'sdf_all_walls']
+      opc_features:    ['stirring_rate', 'kinematic_viscosity'] 
+      opc_features_handling: "stack"
+      target_channels: ["p", "u", "v", "w"]
